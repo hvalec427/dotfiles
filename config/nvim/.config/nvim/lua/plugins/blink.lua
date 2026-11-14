@@ -24,7 +24,8 @@ return {
       -- Resolve additionalTextEdits (auto-imports) and show docs on select.
       documentation = { auto_show = true, auto_show_delay_ms = 200 },
       -- vtsls returns un-imported symbols as auto-import candidates; surface them.
-      list = { selection = { preselect = false, auto_insert = false } },
+      -- Preselect the first item so <CR> accepts it without navigating first.
+      list = { selection = { preselect = true, auto_insert = false } },
     },
 
     -- Restore the merged sources lost when the nvim-cmp stack was removed.
