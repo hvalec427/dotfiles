@@ -41,21 +41,23 @@ pick_name() {
 }
 
 add_layout() {
-  local s="$1"
+  local s="$1" nvim claude signalbox
+  # Windows are targeted by ID: the session may already have windows with
+  # these names, and a name matching more than one is "can't find window".
   # send-keys rather than running the command directly, so each window keeps a
   # shell when the program exits.
-  tmux new-window -d -t "=$s:" -n nvim -c "$dir"
-  tmux split-window -d -h -l 30% -t "=$s:nvim" -c "$dir"
-  tmux send-keys -t "=$s:nvim.0" "nvim" C-m
+  nvim="$(tmux new-window -d -P -F '#{window_id}' -t "=$s:" -n nvim -c "$dir")"
+  tmux split-window -d -h -l 30% -t "$nvim" -c "$dir"
+  tmux send-keys -t "$nvim.0" "nvim" C-m
 
-  tmux new-window -d -t "=$s:" -n claude -c "$dir"
-  tmux send-keys -t "=$s:claude" "claude" C-m
+  claude="$(tmux new-window -d -P -F '#{window_id}' -t "=$s:" -n claude -c "$dir")"
+  tmux send-keys -t "$claude" "claude" C-m
 
-  tmux new-window -d -t "=$s:" -n signalbox -c "$dir"
-  tmux send-keys -t "=$s:signalbox" "signalbox up" C-m
+  signalbox="$(tmux new-window -d -P -F '#{window_id}' -t "=$s:" -n signalbox -c "$dir")"
+  tmux send-keys -t "$signalbox" "signalbox up" C-m
 
   tmux set-option -t "=$s:" @layout 1
-  tmux select-window -t "=$s:nvim"
+  tmux select-window -t "$nvim"
 }
 
 name="$(find_session)"
