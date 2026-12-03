@@ -41,6 +41,7 @@ Big pane size = `main-pane-width 80%`. Mirror a layout: focus the pane you want 
 | `Alt-Shift-l` | next window |
 | `prefix` `s` | switch between open sessions (^d kills one) |
 | `dev` (shell) | session for the current dir: nvim + shell, claude, signalbox; reattaches if it exists |
+| `tmux` (shell, no args) | join the current dir's session (same one `dev` uses), or start a plain one |
 
 New panes open in the current pane's directory.
 

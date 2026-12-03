@@ -37,5 +37,14 @@ alias cat="bat"
 alias s="$HOME/.config/tmux/scripts/session-picker.sh"
 # tmux session for the current dir (nvim+shell, claude, signalbox); reattaches if it exists
 alias dev="$HOME/.config/tmux/scripts/project-session.sh"
+# bare `tmux` outside tmux joins this dir's session (the one `dev` uses too)
+# instead of starting a new numbered one; with arguments it's plain tmux
+tmux() {
+  if [ $# -eq 0 ] && [ -z "$TMUX" ]; then
+    "$HOME/.config/tmux/scripts/project-session.sh" --plain
+  else
+    command tmux "$@"
+  fi
+}
 alias lg="lazygit"
 alias v="nvim"
