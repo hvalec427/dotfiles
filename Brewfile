@@ -26,8 +26,6 @@ brew "tree-sitter-cli" # required by nvim-treesitter (main branch) to compile pa
 brew "ripgrep"         # used by mini.pick for file finding and live grep
 brew "fzf"
 brew "lazygit"
-brew "sesh"
-brew "tmuxinator"
 brew "gh"
 brew "git-filter-repo"
 

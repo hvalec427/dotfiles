@@ -1,7 +1,0 @@
-name: dotfiles
-root: ~/dev/dotfiles
-
-windows:
-  - editor: nvim
-  - shell:
-  - shell:
