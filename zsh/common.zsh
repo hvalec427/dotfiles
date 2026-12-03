@@ -33,7 +33,9 @@ alias cd="z"
 
 alias cat="bat"
 
-# same picker as tmux prefix+s; outside tmux, `sesh connect` starts/attaches a server
-alias s="$HOME/.config/tmux/scripts/sesh-picker.sh"
+# same picker as tmux prefix+s: switch to (or attach) an open session
+alias s="$HOME/.config/tmux/scripts/session-picker.sh"
+# tmux session for the current dir (nvim+shell, claude, signalbox); reattaches if it exists
+alias dev="$HOME/.config/tmux/scripts/project-session.sh"
 alias lg="lazygit"
 alias v="nvim"

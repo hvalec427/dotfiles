@@ -39,7 +39,8 @@ Big pane size = `main-pane-width 80%`. Mirror a layout: focus the pane you want 
 | `prefix` `c` | new window |
 | `Alt-Shift-h` | prev window |
 | `Alt-Shift-l` | next window |
-| `prefix` `s` | session picker (sesh) |
+| `prefix` `s` | switch between open sessions (^d kills one) |
+| `dev` (shell) | session for the current dir: nvim + shell, claude, signalbox; reattaches if it exists |
 
 New panes open in the current pane's directory.
 
@@ -73,3 +74,15 @@ New panes open in the current pane's directory.
 | `:%s/Waldo/Wizard Whitebeard/gc` | replace every `Waldo` with `Wizard Whitebeard` in the file, confirming each (`c`) |
 | `<leader>rn` | LSP rename symbol under cursor (across the project) |
 
+
+## nvim — jumping, commenting, surround
+
+| Key | Action |
+|-----|--------|
+| `ss` + chars + label | flash: jump anywhere on screen |
+| `S` | flash: select a treesitter node |
+| `gcc` / `gc{motion}` | toggle line comment |
+| `gbc` / `gb{motion}` | toggle block comment |
+| `sa{motion}{char}` | surround: add (`saiw"` wraps a word in quotes) |
+| `sd{char}` / `sr{old}{new}` | surround: delete / replace |
+| `Tab` / `S-Tab` (insert) | tab out of / back into brackets and quotes |
