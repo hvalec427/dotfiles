@@ -40,12 +40,18 @@ require("lazy").setup({
   require("plugins.surround"),
   require("plugins.minuet"),
   require("plugins.dap"),
+  require("plugins.colorizer"),
+  require("plugins.tpipeline"),
+  require("plugins.tabout"),
+  require("plugins.flash"),
+  require("plugins.comment"),
 })
 
 -- =========================
 -- Keymaps
 -- =========================
 require("keymaps")
+require("dashboard")
 
 -- =========================
 -- Auto quit
