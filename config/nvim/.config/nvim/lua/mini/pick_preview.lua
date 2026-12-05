@@ -12,8 +12,9 @@ local M = {}
 local uv = vim.uv or vim.loop
 
 local BOX_W, BOX_H = 0.85, 0.85 -- overall footprint (fraction of screen)
-local LEFT_FRAC = 0.42          -- list pane share of the inner width
-local GAP = 2                   -- columns between the two panes
+local LEFT_FRAC = 0.42          -- side by side: list pane share of the inner width
+local TOP_FRAC = 0.55           -- stacked: preview pane share of the inner height
+local GAP = 2                   -- columns between the two panes side by side
 
 -- CursorMoved does not fire while mini.pick runs its blocking getcharstr loop,
 -- so navigation is detected by polling the list window's cursor line on a libuv
@@ -23,8 +24,12 @@ local POLL_MS = 80
 
 local state = { win = nil, poll = nil, debounce = nil, last_key = nil }
 
+-- "side" puts the preview right of the list, "stacked" puts it above. Module
+-- state, so a toggled layout sticks for later pickers in the session.
+local layout = "side"
+
 -- Geometry for both panes, kept in one place so they never drift apart.
--- Returns (left_config, right_config) for `nvim_open_win`/`window.config`.
+-- Returns (list_config, preview_config) for `nvim_open_win`/`window.config`.
 local function geometry()
   local W = vim.o.columns
   local H = vim.o.lines - vim.o.cmdheight
@@ -32,6 +37,29 @@ local function geometry()
   local total_h = math.floor(H * BOX_H)
   local x0 = math.floor((W - total_w) / 2)
   local y0 = math.floor((H - total_h) / 2)
+
+  local list = { relative = "editor", anchor = "NW", border = "rounded" }
+  local preview = {
+    relative = "editor",
+    anchor = "NW",
+    border = "rounded",
+    focusable = false,
+    style = "minimal",
+    zindex = 250,
+  }
+
+  if layout == "stacked" then
+    -- Preview on top, list below, both full width. Each pane spends 2 rows on
+    -- its rounded border; the boxes touch with no gap row.
+    local inner = total_h - 4
+    local top_h = math.max(3, math.floor(inner * TOP_FRAC))
+    local bot_h = math.max(3, inner - top_h)
+    local width = math.max(20, total_w - 2)
+    preview.row, preview.col, preview.width, preview.height = y0 + 1, x0 + 1, width, top_h
+    -- top border (1) + preview content + bottom border (1) + list top border (1)
+    list.row, list.col, list.width, list.height = y0 + top_h + 3, x0 + 1, width, bot_h
+    return list, preview
+  end
 
   -- `inner` is the sum of both panes' *content* widths (each pane also spends
   -- 2 columns on its rounded border, plus GAP between the two boxes).
@@ -41,35 +69,16 @@ local function geometry()
   local row = y0 + 1
   local height = math.max(3, total_h - 2)
 
-  local left = {
-    relative = "editor",
-    anchor = "NW",
-    row = row,
-    col = x0 + 1,
-    width = left_w,
-    height = height,
-    border = "rounded",
-  }
-  local right = {
-    relative = "editor",
-    anchor = "NW",
-    row = row,
-    -- left border (1) + left content + left border (1) + GAP + right border (1)
-    col = x0 + left_w + 3 + GAP,
-    width = right_w,
-    height = height,
-    border = "rounded",
-    focusable = false,
-    style = "minimal",
-    zindex = 250,
-  }
-  return left, right
+  list.row, list.col, list.width, list.height = row, x0 + 1, left_w, height
+  -- left border (1) + left content + left border (1) + GAP + right border (1)
+  preview.row, preview.col, preview.width, preview.height = row, x0 + left_w + 3 + GAP, right_w, height
+  return list, preview
 end
 
--- `window.config` for mini.pick's list window: the left pane.
+-- `window.config` for mini.pick's list window.
 function M.win_config()
-  local left = geometry()
-  return left
+  local list = geometry()
+  return list
 end
 
 -- Scroll the (non-focusable) preview float by half a page. `dir` is 1 (down) or
@@ -175,6 +184,26 @@ local function do_update()
   -- mini.pick blocks in getcharstr() and repaints only via explicit redraws, so
   -- our buffer write is invisible until forced; without this the preview trails
   -- the selection by one step (and is blank until the first move).
+  pcall(vim.cmd.redraw)
+end
+
+-- Flip between side-by-side and stacked panes. Meant to be bound to a picker
+-- mapping; the choice carries over to later pickers.
+function M.toggle_layout()
+  layout = layout == "side" and "stacked" or "side"
+  if not mp().is_picker_active() then return end
+  local list, preview = geometry()
+  -- mini.pick re-applies window.config only on its own refreshes, so move both
+  -- windows now, carrying over the titles/footers already set on them.
+  local function move(win, cfg)
+    if not (win and vim.api.nvim_win_is_valid(win)) then return end
+    local cur = vim.api.nvim_win_get_config(win)
+    if cur.title then cfg.title, cfg.title_pos = cur.title, cur.title_pos end
+    if cur.footer then cfg.footer, cfg.footer_pos = cur.footer, cur.footer_pos end
+    pcall(vim.api.nvim_win_set_config, win, cfg)
+  end
+  move(mp().get_picker_state().windows.main, list)
+  move(state.win, preview)
   pcall(vim.cmd.redraw)
 end
 

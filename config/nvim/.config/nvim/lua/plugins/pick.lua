@@ -14,6 +14,8 @@ return {
         -- Scroll the side preview float (C-n/C-p already move the selection).
         preview_down = { char = "<C-j>", func = function() require("mini.pick_preview").scroll(1) end },
         preview_up = { char = "<C-k>", func = function() require("mini.pick_preview").scroll(-1) end },
+        -- Rotate the preview between the right side and the top.
+        rotate_layout = { char = "<M-r>", func = function() require("mini.pick_preview").toggle_layout() end },
       },
     })
     require("mini.extra").setup()
