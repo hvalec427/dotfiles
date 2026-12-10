@@ -46,6 +46,5 @@
   "tokyonight.nvim": { "branch": "main", "commit": "d8e9ca64c0b8e574051f14bf1486ecd12b81de89" },
   "treesitter-modules.nvim": { "branch": "main", "commit": "029af916ca137eee680bf58b5bb64f6e69ab6cca" },
   "vim-tmux-navigator": { "branch": "master", "commit": "fb217852efb294a50a10507fc8d53709696b6e23" },
-  "vim-tpipeline": { "branch": "master", "commit": "2b09c3d3e8f57660e8273083f119d7d3e59a2e1f" },
   "which-key.nvim": { "branch": "main", "commit": "3aab2147e74890957785941f0c1ad87d0a44c15a" }
 }

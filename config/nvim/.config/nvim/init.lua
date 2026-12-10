@@ -41,7 +41,6 @@ require("lazy").setup({
   require("plugins.minuet"),
   require("plugins.dap"),
   require("plugins.colorizer"),
-  require("plugins.tpipeline"),
   require("plugins.tabout"),
   require("plugins.flash"),
   require("plugins.comment"),

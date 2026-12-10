@@ -31,7 +31,6 @@ return {
       },
       sections = {
         lualine_a = { "mode" },
-        -- With vim-tpipeline this bar sits in the tmux status bar.
         lualine_b = { function() return session end },
         lualine_c = { function() return branch ~= "" and " " .. branch or "" end },
         lualine_x = {
