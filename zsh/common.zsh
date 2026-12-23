@@ -4,6 +4,21 @@
 # homebrew
 eval "$(/opt/homebrew/bin/brew shellenv)"
 
+# zinit (plugin manager; cloned by install.sh via repos.txt)
+ZINIT_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/zinit/zinit.git"
+if [[ -f "$ZINIT_HOME/zinit.zsh" ]]; then
+  source "$ZINIT_HOME/zinit.zsh"
+
+  # plugins: fzf-tab must load after compinit but before the widget-wrapping
+  # plugins (autosuggestions, syntax-highlighting)
+  zinit light zsh-users/zsh-completions
+  autoload -Uz compinit && compinit
+  zinit cdreplay -q
+  zinit light Aloxaf/fzf-tab
+  zinit light zsh-users/zsh-autosuggestions
+  zinit light zsh-users/zsh-syntax-highlighting
+fi
+
 # nvm
 export NVM_DIR="$([ -z "${XDG_CONFIG_HOME-}" ] && printf %s "${HOME}/.nvm" || printf %s "${XDG_CONFIG_HOME}/nvm")"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
